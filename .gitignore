@@ -1,0 +1,15 @@
+# per-article cache and crawl state (share out/corpus/*.csv.gz instead)
+raw/sillok/articles/
+raw/sillok/month_index/
+raw/sillok/*.html
+logs/
+__pycache__/
+*.pyc
+# raw KMA files that exceed GitHub size limits or hold session data (rebuild with scripts 01-02)
+raw/kma/kma_joseon_sillok_all.csv
+raw/kma/kma_records_with_category.csv
+raw/kma/dl_headers.txt
+raw/kma/kma_page.html
+# third-party papers without an open license (links in refs/ref_notes.md)
+refs/kim2023_*
+refs/lee_hong_2012_*

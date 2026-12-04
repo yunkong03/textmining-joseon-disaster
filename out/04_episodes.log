@@ -1,0 +1,43 @@
+WARNING: 1 rows with invalid Gregorian date dropped
+=== episodes per stratum (default gaps) ===
+type  가뭄  수해  천문이변
+king              
+태종    22  25     7
+세종    56  36    24
+세조     0  12    14
+성종    26  24     9
+
+=== episodes with >=3 articles (timeline-worthy) ===
+type  가뭄  수해  천문이변
+king              
+태종    11   0     1
+세종    25   5     2
+세조     0   1     4
+성종    10   1     2
+
+=== sensitivity: episode count by gap ===
+  drought  gap= 15: {'태종': 30, '세종': 67, '세조': 0, '성종': 31}
+  drought  gap= 30: {'태종': 22, '세종': 56, '세조': 0, '성종': 26}
+  drought  gap= 60: {'태종': 16, '세종': 38, '세조': 0, '성종': 22}
+  flood    gap=  7: {'태종': 27, '세종': 44, '세조': 13, '성종': 26}
+  flood    gap= 14: {'태종': 25, '세종': 36, '세조': 12, '성종': 24}
+  flood    gap= 30: {'태종': 21, '세종': 31, '세조': 11, '성종': 22}
+  eclipse  gap=  0: {'태종': 3, '세종': 20, '세조': 7, '성종': 7}
+  comet    gap= 15: {'태종': 5, '세종': 4, '세조': 8, '성종': 2}
+  comet    gap= 30: {'태종': 4, '세종': 4, '세조': 7, '성종': 2}
+  comet    gap= 60: {'태종': 4, '세종': 4, '세조': 7, '성종': 2}
+
+=== largest episodes ===
+     episode_id king subtype      start        end  span_days  n_articles
+  kga-comet-006   세조   comet 1458-12-29 1459-04-08        101          45
+  kia-comet-001   성종   comet 1472-01-11 1472-02-21         42          36
+  kia-comet-002   성종   comet 1491-01-07 1491-02-09         34          28
+kda-drought-035   세종 drought 1436-04-21 1436-09-07        140          26
+kda-drought-050   세종 drought 1444-07-06 1444-08-15         41          18
+kda-drought-047   세종 drought 1443-07-20 1443-08-20         32          18
+  kga-comet-003   세조   comet 1457-06-23 1457-07-16         24          15
+kda-drought-015   세종 drought 1427-05-28 1427-08-13         78          15
+kia-drought-016   성종 drought 1485-07-19 1485-09-03         47          15
+kda-drought-055   세종 drought 1449-05-21 1449-08-08         80          14
+kda-drought-034   세종 drought 1435-08-11 1435-08-31         21          14
+kda-drought-042   세종 drought 1440-05-15 1440-07-02         49          13

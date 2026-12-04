@@ -1,0 +1,68 @@
+category pairs: 60
+  기상>뇌전: 407
+  기상>비: 1101
+  기상>흙비: 29
+  기상>눈: 150
+  기상>바람: 360
+  기상>안개: 172
+  기상>서리: 228
+  기상>이슬: 0
+  기상>구름: 13
+  기상>우박: 328
+  기상>햇무리: 864
+  기상>달무리: 38
+  기상>무지개: 31
+  기상>해이상: 10
+  기상>달이상: 1
+  기상>기타이상: 0
+  기후>가뭄: 334
+  기후>온난: 25
+  기후>한냉: 42
+  기후>계절이상: 33
+  기후>해수: 54
+  기후>해일: 12
+  기후>기타기후: 4
+  지변>지진: 664
+  지변>사태: 84
+  지변>기타지변: 28
+  재해>한재: 219
+  재해>수재: 269
+  재해>풍해: 139
+  재해>설해: 5
+  재해>냉해: 12
+  재해>서해(暑害): 1
+  재해>충해: 415
+  재해>전영병: 0
+  재해>기근: 241
+  재해>흉년: 635
+  재해>지변재해: 40
+  재해>기타재해: 118
+  재해>재해대책: 612
+  천문>일식: 46
+  천문>월식: 63
+  천문>태백성: 413
+  천문>유성: 158
+  천문>혜성: 187
+  천문>태일성: 0
+  천문>객성: 1
+  천문>영두성: 1
+  천문>성변: 324
+  천문>천문관측: 31
+  천문>역법: 20
+  천문>전문정책: 0
+  천문>기타천문: 15
+  재이상서>기우제: 573
+  재이상서>기청제: 45
+  재이상서>해괴제: 249
+  재이상서>재이현상: 2
+  재이상서>상서현상: 3
+  재이상서>재이관: 920
+  재이상서>기타제사: 131
+  재이상서>제사제도: 43
+/home/ekdms/textmining_joseon_disaster/scripts/02_kma_categories.py:84: SettingWithCopyWarning: 
+A value is trying to be set on a copy of a slice from a DataFrame.
+Try using .loc[row_indexer,col_indexer] = value instead
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+  cats["cat"] = cats["cat_l"] + ">" + cats["cat_m"]
+export rows=12184 unique articles=6935 untagged=357
