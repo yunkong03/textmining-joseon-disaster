@@ -1,0 +1,17 @@
+=== 1. measure dates from Lee <표2> ===
+         dates  corpus_has_day  measure_found  in_drought_window
+measure                                                         
+관형          35             1.0           0.69               0.94
+금주          36             1.0           0.47               0.89
+기우제        266             1.0           0.93               0.97
+사시          16             1.0           0.94               1.00
+
+=== 2. year level: Lee type vs our drought episodes ===
+              kma_articles  rule_hit_articles
+raingod_type                                 
+A                      6.1                9.4
+B                      2.2                3.0
+C                     14.4               15.4
+D                     21.0               25.8
+spearman(type_rank, kma_articles) = 0.52
+our top-5 years by KMA drought articles: [17, 18, 21, 25, 26] | Lee real drought years: [9, 18, 21, 26, 31] | overlap 3/5

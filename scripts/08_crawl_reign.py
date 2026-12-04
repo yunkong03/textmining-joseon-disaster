@@ -21,12 +21,15 @@ from pathlib import Path
 
 import pandas as pd
 
+from sillok_ids import parse_id
+
 ROOT = Path(__file__).resolve().parent.parent
 INDEX_DIR = ROOT / "raw" / "sillok" / "month_index"
 CORPUS_DIR = ROOT / "out" / "corpus"
 MAX_RETRIES = 3
 RETRY_WAIT_SEC = 10
-LEAP_FLAGS = ("1", "2")  # 1 = normal month, 2 = leap month
+NORMAL_PREFIX, LEAP_PREFIX = "1", "2"  # month index keys: 1RRMM normal month, 2RRMM leap month
+INDEX_VERSION_KEY, INDEX_VERSION = "_version", 4
 TITLE_JUNK_RE = re.compile(r"^\d+년 ")  # page header leaks a "N년 " prefix into scraped titles
 
 _spec = importlib.util.spec_from_file_location("timeline", ROOT / "scripts" / "05_episode_timeline.py")
@@ -45,20 +48,42 @@ def with_retry(fn, *args):
             time.sleep(RETRY_WAIT_SEC * attempt)
 
 
+def load_index(path: Path, v1_backup: Path) -> dict:
+    """Month index cache. v1 read normal months from the six-digit page (complete) but missed leap months;
+    v2 read only the first ten days of leap months. From v4 on, leap months are re-listed from ten-day pages."""
+    index = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    version = index.get(INDEX_VERSION_KEY, 1)
+    if version == INDEX_VERSION:
+        return index
+    kept = {k: v for k, v in index.items() if version == 3 and k != INDEX_VERSION_KEY}  # v3 used all chunks
+    if v1_backup.exists():
+        v1 = json.loads(v1_backup.read_text(encoding="utf-8"))
+        kept = {**{k: v for k, v in v1.items() if k.startswith(NORMAL_PREFIX)}, **kept}
+    elif version < 3:
+        kept.update({k: v for k, v in index.items() if k.startswith(NORMAL_PREFIX)})
+    return {INDEX_VERSION_KEY: INDEX_VERSION, **kept}
+
+
+def list_month(code: str, leap: bool, reign: int, month: int) -> list[str]:
+    """Leap months are rare: probe the first ten days and list the rest only if the month exists."""
+    if leap and not with_retry(timeline.month_ids, code, leap, reign, month, (0,)):
+        return []
+    return with_retry(timeline.month_ids, code, leap, reign, month)
+
+
 def build_index(code: str, first: int, last: int) -> dict[str, list[str]]:
     INDEX_DIR.mkdir(parents=True, exist_ok=True)
     path = INDEX_DIR / f"{code}.json"
-    index = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    index = load_index(path, INDEX_DIR / f"{code}_v1_backup.json")
     for reign in range(first, last + 1):
         for month in range(1, 13):
-            for leap in LEAP_FLAGS:
-                key = f"{leap}{reign:02d}{month:02d}"
+            for leap in (False, True):
+                key = f"{LEAP_PREFIX if leap else NORMAL_PREFIX}{reign:02d}{month:02d}"
                 if key in index:
                     continue
-                index[key] = with_retry(timeline.month_ids, code, leap, reign, month)
-                time.sleep(timeline.DELAY_SEC)
+                index[key] = list_month(code, leap, reign, month)
                 if index[key]:
-                    print(f"{code} {reign}년 {'윤' if leap == '2' else ''}{month}월: {len(index[key])}", flush=True)
+                    print(f"{code} {reign}년 {'윤' if leap else ''}{month}월: {len(index[key])}", flush=True)
             path.write_text(json.dumps(index, ensure_ascii=False), encoding="utf-8")
     return index
 
@@ -84,9 +109,9 @@ def export(code: str, ids: list[str]) -> Path:
         if not cache.exists():
             continue
         title, _, body = cache.read_text(encoding="utf-8").partition("\n")
-        m = timeline.ID_RE.match(aid)
-        rows.append({"article_id": aid, "reign": int(m.group(3)), "leap": m.group(2) == "2",
-                     "month": int(m.group(4)), "day": int(m.group(5)), "seq": int(m.group(6)),
+        sid = parse_id(aid)
+        rows.append({"article_id": aid, "reign": sid.reign, "leap": sid.leap,
+                     "month": sid.month, "day": sid.day, "seq": sid.seq,
                      "title": TITLE_JUNK_RE.sub("", title), "body": body})
     CORPUS_DIR.mkdir(parents=True, exist_ok=True)
     out = CORPUS_DIR / f"sillok_{code}.csv.gz"
@@ -101,7 +126,7 @@ def main() -> None:
         raise SystemExit("usage: 08_crawl_reign.py <code> <first_reign> <last_reign> [--export-only]")
     code, first, last = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
     index = build_index(code, first, last)
-    ids = sorted({i for v in index.values() for i in v})
+    ids = sorted({i for k, v in index.items() if k != INDEX_VERSION_KEY for i in v})
     print(f"{code}: {len(ids)} article IDs", flush=True)
     if "--export-only" not in sys.argv:
         failed = crawl_articles(ids)

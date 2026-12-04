@@ -8,9 +8,13 @@ Gap rules are starting points to be validated, not historical facts:
 Outputs: out/episodes.csv, out/episode_articles.csv, out/strata_counts.csv
 """
 import datetime as dt
+import json
+from functools import cache
 from pathlib import Path
 
 import pandas as pd
+
+from sillok_ids import make_id
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "raw" / "kma" / "kma_articles_with_category.csv"
@@ -28,11 +32,29 @@ GAP_DAYS = {"drought": 30, "flood": 14, "eclipse": 0, "comet": 30}
 SENSITIVITY = {"drought": [15, 30, 60], "flood": [7, 14, 30], "eclipse": [0], "comet": [15, 30, 60]}
 
 
+@cache
+def leap_month_by_reign(code: str) -> dict[int, int]:
+    """Reign year -> its leap month, read from the crawled month index (08_crawl_reign.py).
+
+    KMA writes leap months as '윤0', '윤1', '윤2' without a reliable month number, but a reign year
+    has at most one leap month, so the crawled index tells which month it was.
+    """
+    path = ROOT / "raw" / "sillok" / "month_index" / f"{code}.json"
+    if not path.exists():
+        return {}
+    index = json.loads(path.read_text(encoding="utf-8"))
+    return {int(k[1:3]): int(k[3:5]) for k, v in index.items() if k.startswith("2") and v}
+
+
 def article_id(row: pd.Series) -> str:
+    code = KING_CODE[row["king"]]
     lm = str(row["lunar_month"])
-    leap = "2" if "윤" in lm else "1"
+    leap = "윤" in lm
     month = int("".join(ch for ch in lm if ch.isdigit()) or 0)
-    return f"{KING_CODE[row['king']]}_{leap}{int(row['reign']):02d}{month:02d}{int(row['lunar_day']):03d}_{int(row['seq']):03d}"
+    reign = int(row["reign"])
+    if leap:
+        month = leap_month_by_reign(code).get(reign, month)
+    return make_id(code, reign, month, leap, int(row["lunar_day"]), int(row["seq"]))
 
 
 def safe_date(y: int, m: int, d: int) -> dt.date | None:
