@@ -13,3 +13,8 @@ raw/kma/kma_page.html
 # third-party papers without an open license (links in refs/ref_notes.md)
 refs/kim2023_*
 refs/lee_hong_2012_*
+# downloaded paper PDFs (copyright; keep notes only)
+refs/papers/*.pdf
+refs/prep_survey/*.pdf
+refs/papers/*.txt
+refs/prep_survey/*.txt
