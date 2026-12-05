@@ -16,6 +16,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from sillok_ids import TEN_DAY_CHUNKS, month_order, month_page_ids, month_prefix, parse_id
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out"
 ART_DIR = ROOT / "raw" / "sillok" / "articles"
@@ -23,7 +25,6 @@ BASE = "https://sillok.history.go.kr"
 UA = "Mozilla/5.0"
 DELAY_SEC = 0.7
 EXTRA_MONTHS_AFTER = 1
-ID_RE = re.compile(r"(k[a-z]a)_(\d)(\d{2})(\d{2})(\d{3})_(\d{3})")
 
 RESPONSE_RULES = {
     "의례(기우·제사)": ["기우", "비를 빌", "우사", "기청", "산천에 제사", "해괴제", "석척", "토룡"],
@@ -49,10 +50,16 @@ def fetch(url: str) -> str:
         return resp.read().decode("utf-8", errors="replace")
 
 
-def month_ids(code: str, leap: str, reign: int, month: int) -> list[str]:
-    page = fetch(f"{BASE}/search/inspectionDayList.do?id={code}_{leap}{reign:02d}{month:02d}0")
-    prefix = f"{code}_{leap}{reign:02d}{month:02d}"
-    return sorted({i for i in re.findall(r"k[a-z]a_\d{8}_\d{3}", page) if i.startswith(prefix)})
+def month_ids(code: str, leap: bool, reign: int, month: int,
+              chunks: tuple[int, ...] = TEN_DAY_CHUNKS) -> list[str]:
+    """Article IDs of one lunar month, merged from its ten-day pages (all chunks by default)."""
+    prefix = month_prefix(code, reign, month, leap)
+    found: set[str] = set()
+    for page_id in month_page_ids(code, reign, month, leap, chunks):
+        page = fetch(f"{BASE}/search/inspectionDayList.do?id={page_id}")
+        found |= {i for i in re.findall(r"k[a-z]a_\d{8}_\d{3}", page) if i.startswith(prefix)}
+        time.sleep(DELAY_SEC)
+    return sorted(found)
 
 
 def article_text(aid: str) -> tuple[str, str]:
@@ -75,18 +82,16 @@ def tag(text: str, rules: dict) -> dict:
     return {k: int(any(w in text for w in words)) for k, words in rules.items()}
 
 
-def months_for(ep_articles: pd.DataFrame) -> list[tuple[str, str, int, int]]:
-    keys = []
-    for aid in ep_articles["article_id"]:
-        m = ID_RE.match(aid)
-        keys.append((m.group(1), m.group(2), int(m.group(3)), int(m.group(4))))
-    code, leap, reign, last_month = max(keys, key=lambda k: (k[2], k[3]))
-    months = sorted(set(keys), key=lambda k: (k[2], k[3]))
+def months_for(ep_articles: pd.DataFrame) -> list[tuple[str, bool, int, int]]:
+    ids = [parse_id(aid) for aid in ep_articles["article_id"]]
+    keys = {(s.code, s.leap, s.reign, s.month) for s in ids}
+    last = max(ids, key=month_order)
+    months = sorted(keys, key=lambda k: (k[2], k[3], int(k[1])))
     for i in range(1, EXTRA_MONTHS_AFTER + 1):
-        nm, ny = last_month + i, reign
+        nm, ny = last.month + i, last.reign
         if nm > 12:
-            nm, ny = nm - 12, reign + 1
-        months.append((code, "1", ny, nm))
+            nm, ny = nm - 12, last.reign + 1
+        months.append((last.code, False, ny, nm))
     return months
 
 
@@ -99,7 +104,7 @@ def main() -> None:
     rows = []
     for code, leap, reign, month in months_for(ep_arts):
         ids = month_ids(code, leap, reign, month)
-        print(f"{code} {reign}년 {'윤' if leap == '2' else ''}{month}월: {len(ids)} articles", flush=True)
+        print(f"{code} {reign}년 {'윤' if leap else ''}{month}월: {len(ids)} articles", flush=True)
         time.sleep(DELAY_SEC)
         for aid in ids:
             try:
@@ -108,9 +113,9 @@ def main() -> None:
                 print(f"  {aid}: FAILED {type(exc).__name__}: {exc}")
                 continue
             text = f"{title} {body}"
-            m = ID_RE.match(aid)
-            rows.append({"article_id": aid, "reign": int(m.group(3)), "lunar_month": int(m.group(4)),
-                         "lunar_day": int(m.group(5)), "in_kma_episode": aid in kma_ids, "title": title,
+            sid = parse_id(aid)
+            rows.append({"article_id": aid, "reign": sid.reign, "lunar_month": sid.month, "leap": sid.leap,
+                         "lunar_day": sid.day, "in_kma_episode": aid in kma_ids, "title": title,
                          "n_chars": len(body), "disaster_link": int(any(w in text for w in DISASTER_LINK)),
                          **tag(text, RESPONSE_RULES), **tag(text, DECISION_RULES)})
     df = pd.DataFrame(rows).sort_values(["reign", "lunar_month", "lunar_day", "article_id"])
