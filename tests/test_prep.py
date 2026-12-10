@@ -84,3 +84,14 @@ def test_evaluate_fails_when_predictions_missing(tmp_path: Path):
     proc = subprocess.run([sys.executable, str(ROOT / "scripts" / "evaluate.py"), str(method), "--gold", str(gold)],
                           capture_output=True, text=True)
     assert proc.returncode != 0 and "miss 1 test articles" in proc.stderr
+
+
+def test_llm_output_parsing_rejects_off_schema():
+    llm = load_script("llm_label.py")
+    good = '```json\n{"article_id": "kda_1", "article_kind": "R", "resp_types": ["R1"], "decisions": [{"king_decision": "수용"}]}\n```'
+    label, err = llm.parse_output(good, "kda_1")
+    assert err == "" and label["resp_types"] == ["R1"]
+    assert llm.parse_output(good, "kda_2")[1].startswith("article_id mismatch")
+    assert llm.parse_output('{"article_id": "kda_1", "article_kind": "Q"}', "kda_1")[1].startswith("bad article_kind")
+    assert llm.parse_output('{"article_id": "kda_1", "article_kind": "R", "resp_types": ["감선"]}', "kda_1")[1].startswith("bad resp_types")
+    assert llm.parse_output("판정 불가", "kda_1")[1] == "no JSON object"
