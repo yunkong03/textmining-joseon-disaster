@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from sampling import GUIDELINE_EXAMPLE_IDS, one_row_per_article
+from sampling import GUIDELINE_EXAMPLE_IDS, one_row_per_article, with_text
 
 ROOT = Path(__file__).resolve().parent.parent
 SEED = 20261205
@@ -76,6 +76,8 @@ def main() -> None:
     calib = set(pd.read_csv(ROOT / "labeling" / "calibration_12.csv")["article_id"])
     pool = one_row_per_article(pd.read_csv(ROOT / "out" / "sejong_pool.csv"))
     pool = pool[~pool["article_id"].isin(calib | GUIDELINE_EXAMPLE_IDS)]
+    corpus = pd.read_csv(ROOT / "out" / "corpus" / "sillok_kda.csv.gz", usecols=["article_id", "body"])
+    pool = with_text(pool, corpus).drop(columns="body")  # 60~1800 chars: readable in one sitting
     test = draw(pool, TEST_N, SEED).assign(split="test")
     train = draw(pool.drop(test.index), TRAIN_N, SEED + 1).assign(split="train")
     split = pd.concat([test, train])[["article_id", "split", "episode_id", "type", "period", "rule_hit"]]
