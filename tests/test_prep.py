@@ -95,3 +95,30 @@ def test_llm_output_parsing_rejects_off_schema():
     assert llm.parse_output('{"article_id": "kda_1", "article_kind": "Q"}', "kda_1")[1].startswith("bad article_kind")
     assert llm.parse_output('{"article_id": "kda_1", "article_kind": "R", "resp_types": ["감선"]}', "kda_1")[1].startswith("bad resp_types")
     assert llm.parse_output("판정 불가", "kda_1")[1] == "no JSON object"
+
+
+def test_review_sheets_roundtrip_train_drafts(tmp_path, monkeypatch):
+    """Unedited train sheets import back to the LLM draft labels; bad codes are reported."""
+    from openpyxl import load_workbook
+
+    mod = load_script("14_review_sheets.py")
+    monkeypatch.setattr(mod, "SHEETS", tmp_path / "sheets")
+    monkeypatch.setattr(mod, "ANNOT", tmp_path)
+    mod.build(None)
+    for i in range(1, mod.N_PARTS + 1):
+        path = tmp_path / "sheets" / f"train_review_{i}.xlsx"
+        wb = load_workbook(path)
+        wb["안내"][mod.NAME_CELL] = f"reviewer{i}"
+        wb.save(path)
+    mod.import_sheets(type("A", (), {"split": "train"}))
+    got = pd.read_csv(tmp_path / "train_articles.csv", encoding="utf-8-sig").fillna("")
+    draft = pd.read_csv(f"{mod.DRAFT}_articles.csv").fillna("")
+    merged = got.merge(draft, on="article_id", suffixes=("", "_llm"))
+    assert len(merged) == 300
+    assert (merged["article_kind"] == merged["article_kind_llm"]).all()
+    assert (merged["resp_types"] == merged["resp_types_llm"]).all()
+    dec = pd.read_csv(tmp_path / "train_decisions.csv", encoding="utf-8-sig")
+    assert set(dec["decision_id"]) == set(pd.read_csv(f"{mod.DRAFT}_decisions.csv")["decision_id"])
+
+    bad = pd.DataFrame([{"article_id": "a1", "article_kind": "R", "link_basis": "명시", "resp_types": "R5,R6"}])
+    assert any("resp_types" in e for e in mod.check_articles(bad, "t"))
