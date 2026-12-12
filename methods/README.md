@@ -36,6 +36,7 @@ python3 scripts/evaluate.py methods/A_tfidf
 - **주 지표: R인지 아닌지(R vs O·D·X) 이진 F1과 정확도.** 라벨은 O/D/R/X 그대로 두고 채점할 때만 묶는다. 학습 라벨에 O가 0건, D가 4건뿐이라 4분류 macro F1은 참고용으로만 남긴다.
 - 대응 유형: resp_types의 micro F1. 코드별 F1과 macro F1도 나오지만 R3·R8처럼 시험에 1건뿐인 코드는 해석하지 않는다.
 - 기준선: "전부 R"과 키워드 규칙(`split.csv`의 `rule_hit`) 점수가 같이 나온다. 규칙 점수를 넘는지 확인한다.
+- 신뢰구간: R 이진 F1과 정확도 옆 `[하한-상한]`은 95% 부트스트랩 신뢰구간이다(`eval_test.json`의 `f1_ci95`, `accuracy_ci95`). 시험이 100건이라 구간이 겹치는 차이는 "비슷하다"로 해석한다.
 - 발표용 비교표는 각 폴더의 `eval_test.json`을 모아서 만든다.
 
 ## 각 폴더 README 템플릿
