@@ -114,7 +114,7 @@ def test_review_sheets_roundtrip_train_drafts(tmp_path, monkeypatch):
     got = pd.read_csv(tmp_path / "train_articles.csv", encoding="utf-8-sig").fillna("")
     draft = pd.read_csv(f"{mod.DRAFT}_articles.csv").fillna("")
     merged = got.merge(draft, on="article_id", suffixes=("", "_llm"))
-    assert len(merged) == 300
+    assert len(merged) == 600
     assert (merged["article_kind"] == merged["article_kind_llm"]).all()
     assert (merged["resp_types"] == merged["resp_types_llm"]).all()
     dec = pd.read_csv(tmp_path / "train_decisions.csv", encoding="utf-8-sig")
