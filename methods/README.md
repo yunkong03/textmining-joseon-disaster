@@ -13,7 +13,7 @@
 - 본문: `out/corpus/sillok_kda_clean.csv.gz`
   - `body_clean`: 각주 번호와 한자 병기를 지우고 조사 앞 띄어쓰기를 고친 본문. **A~D 모두 `title` + `body_clean`을 쓴다.**
   - `body`: 원본(한자 병기 포함). 모델 입력으로 쓰지 않는다. 사건 정보와 날짜도 입력에 넣지 않는다.
-  - `hanja_terms`: `감선:減膳;사면:赦免` 형식. A의 추가 특징으로 쓸 수 있다.
+  - `hanja_terms`: `감선:減膳;사면:赦免` 형식. 한자 정보라서 모델 입력으로 쓰지 않는다.
 - 판정 후보: `out/sejong_pool.csv` (사건 기간 기사 목록)
 - 데이터 분할: `labeling/split.csv` (train/test). **test 기사는 학습, 튜닝, 프롬프트 예시에 절대 쓰지 않는다.**
 - 정답: `labeling/annotations/train_articles.csv`, `labeling/annotations/test_articles.csv`
@@ -33,7 +33,9 @@ methods/<폴더>/
 python3 scripts/evaluate.py methods/A_tfidf
 ```
 - 결과: `eval_test.json`(점수), `errors_test.csv`(틀린 기사 목록)
-- 지표: article_kind는 정확도와 macro F1, resp_types는 코드별 F1, macro F1, micro F1
+- **주 지표: R인지 아닌지(R vs O·D·X) 이진 F1과 정확도.** 라벨은 O/D/R/X 그대로 두고 채점할 때만 묶는다. 학습 라벨에 O가 0건, D가 4건뿐이라 4분류 macro F1은 참고용으로만 남긴다.
+- 대응 유형: resp_types의 micro F1. 코드별 F1과 macro F1도 나오지만 R3·R8처럼 시험에 1건뿐인 코드는 해석하지 않는다.
+- 기준선: "전부 R"과 키워드 규칙(`split.csv`의 `rule_hit`) 점수가 같이 나온다. 규칙 점수를 넘는지 확인한다.
 - 발표용 비교표는 각 폴더의 `eval_test.json`을 모아서 만든다.
 
 ## 각 폴더 README 템플릿
@@ -45,6 +47,6 @@ python3 scripts/evaluate.py methods/A_tfidf
 - 모델과 하이퍼파라미터:
 - 학습 데이터: train N건 (교차검증 방식)
 - 실행: python3 methods/<폴더>/run.py
-- 결과: kind macroF1 / resp macroF1 (evaluate.py 출력 그대로)
+- 결과: R 이진 F1, 정확도 / resp micro F1 (evaluate.py 출력 그대로)
 - 오류 분석 메모: 자주 틀린 유형, 이유
 ```
