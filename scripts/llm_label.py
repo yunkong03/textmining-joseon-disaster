@@ -34,10 +34,10 @@ ROOT = Path(__file__).resolve().parent.parent
 PROMPT_DOC = ROOT / "labeling" / "llm_prompt.md"
 FEWSHOT = ROOT / "labeling" / "fewshot_examples.json"
 SPLIT = ROOT / "labeling" / "split.csv"
-CORPUS = ROOT / "out" / "corpus" / "sillok_kda.csv.gz"  # raw body: hanja glosses help (赦免 vs 辭免)
+CORPUS = ROOT / "out" / "corpus" / "sillok_kda_clean.csv.gz"  # has both body (train labels) and body_clean (method D)
 EPISODES = ROOT / "out" / "episodes.csv"
 OUT_DIRS = {"train": ROOT / "labeling" / "annotations" / "llm_draft", "test": ROOT / "methods" / "D_llm" / "runs"}
-PROMPT_VERSION = "v0.2"  # follows labeling/guideline.md
+PROMPT_VERSION = "v0.3"  # follows labeling/guideline.md
 BAZE_BASE_URL = "https://api.baze.co/v1/gateway/claude"
 CLI_TIMEOUT_SEC = 300
 MAX_TOKENS = 8000
@@ -53,7 +53,10 @@ def code_block_after(doc: str, heading: str) -> str:
     return part.split("```", 2)[1].strip("\n")
 
 
-def user_message(row: dict, episodes: pd.DataFrame) -> str:
+def user_message(row: dict, episodes: pd.DataFrame, split: str) -> str:
+    """Train labels see the event (only to flag a different cause in memo); method D sees what A-C see."""
+    if split == "test":
+        return f"[표제] {row['title']}\n[본문] {row['body_clean']}"
     ep = episodes.loc[row["episode_id"]]
     leap = "윤" if row["leap"] else ""
     return (f"[재해 사건] {row['episode_id']} / 유형: {ep['type']} / 기간: {ep['start']} ~ {ep['end']}\n"
@@ -61,17 +64,25 @@ def user_message(row: dict, episodes: pd.DataFrame) -> str:
             f"[표제] {row['title']}\n[본문] {row['body']}")
 
 
-def system_prompt(shots: str, corpus: pd.DataFrame, episodes: pd.DataFrame) -> str:
+def system_prompt(shots: str, corpus: pd.DataFrame, episodes: pd.DataFrame, split: str) -> str:
     doc = PROMPT_DOC.read_text(encoding="utf-8")
+    schema = code_block_after(doc, "## 출력 형식")
+    if split == "test":  # article_id encodes the date, so method D never sees it
+        schema = re.sub(r'\n\s*"article_id":[^\n]*', "", schema)
     parts = [code_block_after(doc, "## 시스템 프롬프트"),
-             "출력 JSON 형식 (키 이름을 그대로 쓴다):\n" + code_block_after(doc, "## 출력 형식"),
+             "출력 JSON 형식 (키 이름을 그대로 쓴다):\n" + schema,
              "R이 아니면 link_basis는 \"없음\", resp_types와 decisions는 빈 배열이다."]
     if shots == "few":
         parts.append("아래는 판정 예시다.")
         for ex in json.loads(FEWSHOT.read_text(encoding="utf-8")):
             row = {**corpus.loc[ex["article_id"]].to_dict(), "episode_id": ex["episode_id"]}
-            msg = user_message(row, episodes)
-            parts.append(f"<예시 {ex['example']}>\n{msg}\n\n정답:\n{json.dumps(ex['output'], ensure_ascii=False)}\n</예시>")
+            msg = user_message(row, episodes, split)
+            output = ex["output"]
+            if split == "test":
+                output = {k: v for k, v in output.items() if k != "article_id"}
+                if output["memo"].startswith("사건과 다른 이유"):
+                    output["memo"] = ""
+            parts.append(f"<예시 {ex['example']}>\n{msg}\n\n정답:\n{json.dumps(output, ensure_ascii=False)}\n</예시>")
     return "\n\n".join(parts)
 
 
@@ -88,7 +99,7 @@ def parse_output(text: str, article_id: str) -> tuple[dict | None, str]:
         return None, f"invalid JSON: {exc}"
     if label.get("article_kind") not in KINDS:
         return None, f"bad article_kind {label.get('article_kind')!r}"
-    if label.get("article_id") != article_id:
+    if "article_id" in label and label["article_id"] != article_id:
         return None, f"article_id mismatch {label.get('article_id')!r}"
     codes = label.get("resp_types") or []
     if not all(isinstance(c, str) and RESP_RE.match(c) for c in codes):
@@ -157,11 +168,11 @@ def run(args) -> None:
     rows, corpus, episodes = load_items(args.split)
     if args.limit:
         rows = rows.head(args.limit)
-    name = f"{args.split}_{args.backend}_{args.model}_{args.shots}"
+    name = f"{args.split}_{args.backend}_{args.model}_{args.shots}_{PROMPT_VERSION}"
     out_dir = OUT_DIRS[args.split]
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path, system_path = out_dir / f"{name}.jsonl", out_dir / f"{name}.system.txt"
-    system = system_prompt(args.shots, corpus, episodes)
+    system = system_prompt(args.shots, corpus, episodes, args.split)
     if system_path.exists() and system_path.read_text(encoding="utf-8") != system:
         raise SystemExit(f"prompt changed since {system_path.name} was written; start a new run name instead of mixing")
     system_path.write_text(system, encoding="utf-8")
@@ -177,7 +188,7 @@ def run(args) -> None:
     lock = threading.Lock()
 
     def one(row):
-        msg = user_message(row, episodes)
+        msg = user_message(row, episodes, args.split)
         started = time.time()
         try:
             if args.backend == "cli":

@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SPLIT = ROOT / "labeling" / "split.csv"
 CORPUS = ROOT / "out" / "corpus" / "sillok_kda.csv.gz"
 EPISODES = ROOT / "out" / "episodes.csv"
-DRAFT = ROOT / "labeling" / "annotations" / "llm_draft" / "train_cli_claude-opus-5-5_few"
+DRAFT = ROOT / "labeling" / "annotations" / "llm_draft" / "train_cli_claude-opus-5-5_few_v0.3"
 SHEETS = ROOT / "labeling" / "sheets"
 ANNOT = ROOT / "labeling" / "annotations"
 TEMPLATES = ROOT / "labeling" / "templates"
@@ -56,7 +56,7 @@ CODE_TABLE = [
     ("article_kind", "O", "관측·현상 기록 (혜성이 나타났다, 비가 왔다)"),
     ("article_kind", "D", "피해 보고 (수재로 ○결 손실)"),
     ("article_kind", "R", "대응: 조정이나 관리가 무엇을 하거나 하자고 함. 결정 시트에 행을 적는다"),
-    ("article_kind", "X", "이 재해와 무관"),
+    ("article_kind", "X", "재해와 무관 (흉년·실농도 재해로 본다. 소속 사건과 다른 재해여도 대응이 있으면 R)"),
     ("link_basis", "명시", "본문에 '가뭄으로', '한재를 구하려' 등이 있음"),
     ("link_basis", "의례", "기우제·기청제·해괴제처럼 의례 이름이 재해를 가리킴"),
     ("link_basis", "맥락", "같은 논의를 이어받은 기사 (앞 기사 ID를 memo에)"),
@@ -219,9 +219,13 @@ def build(_args) -> None:
         build_one(SHEETS / f"train_review_{i}.xlsx", "train", i, arts, decs)
     empty_dec = pd.DataFrame(columns=["article_id", *DECISION_EDIT])
     for i, part in enumerate(split_parts(load_articles("test")), start=1):
+        path = SHEETS / f"test_labeling_{i}.xlsx"
+        if path.exists():  # may already hold human labels
+            print(f"kept existing {path.name}")
+            continue
         arts = part[CONTEXT].assign(**{c: "" for c in ARTICLE_EDIT})
-        build_one(SHEETS / f"test_labeling_{i}.xlsx", "test", i, arts, empty_dec)
-    print(f"wrote {2 * N_PARTS} files to {SHEETS}")
+        build_one(path, "test", i, arts, empty_dec)
+    print(f"sheets in {SHEETS}")
 
 
 def check_articles(df: pd.DataFrame, where: str) -> list[str]:

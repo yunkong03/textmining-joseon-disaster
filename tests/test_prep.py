@@ -122,3 +122,13 @@ def test_review_sheets_roundtrip_train_drafts(tmp_path, monkeypatch):
 
     bad = pd.DataFrame([{"article_id": "a1", "article_kind": "R", "link_basis": "명시", "resp_types": "R5,R6"}])
     assert any("resp_types" in e for e in mod.check_articles(bad, "t"))
+
+
+def test_method_d_input_has_no_event_date_or_id():
+    """D must see the same input as A-C: title + body_clean, nothing that reveals event or date."""
+    llm = load_script("llm_label.py")
+    rows, corpus, episodes = llm.load_items("test")
+    row = rows.to_dict("records")[0]
+    assert llm.user_message(row, episodes, "test") == f"[표제] {row['title']}\n[본문] {row['body_clean']}"
+    prompt = llm.system_prompt("few", corpus, episodes, "test")
+    assert "kda" not in prompt and "article_id" not in prompt
