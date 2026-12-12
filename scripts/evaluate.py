@@ -5,7 +5,10 @@ Predictions: methods/<name>/predictions_test.csv        (article_id, article_kin
 resp_types holds R codes separated by ';' (empty = none), e.g. 'R1;R6'.
 
 Scores
-  article_kind: accuracy and macro F1 over O/D/R/X
+  is_response:  main metric. R vs. not R (O/D/X merged at scoring time, labels stay as they are):
+                F1, precision, recall, accuracy. O and D are too rare (train O=0) for a 4-class macro F1.
+  baselines:    the same scores for "always R" and for the keyword rule (rule_hit in labeling/split.csv)
+  article_kind: accuracy and macro F1 over O/D/R/X, kept for reference only
   resp_types:   per-code precision/recall/F1 (multi-label), macro F1 over codes present in gold, micro F1
 Writes methods/<name>/eval_test.json and methods/<name>/errors_test.csv.
 
@@ -20,6 +23,8 @@ from sklearn.metrics import accuracy_score, f1_score, precision_recall_fscore_su
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_GOLD = ROOT / "labeling" / "annotations" / "test_articles.csv"
+SPLIT = ROOT / "labeling" / "split.csv"
+RESPONSE = "R"
 KINDS = ["O", "D", "R", "X"]
 RESP_CODES = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R0"]
 REQUIRED = ["article_id", "article_kind", "resp_types"]
@@ -49,6 +54,24 @@ def align(gold: pd.DataFrame, pred: pd.DataFrame) -> pd.DataFrame:
     if len(missing):
         raise SystemExit(f"predictions miss {len(missing)} test articles, e.g. {list(missing[:5])}")
     return gold.join(pred, lsuffix="_gold", rsuffix="_pred", how="left")
+
+
+def binary_scores(gold: pd.Series, pred: pd.Series) -> dict:
+    prec, rec, f1, _ = precision_recall_fscore_support(gold, pred, average="binary", zero_division=0)
+    return {"f1": f1, "precision": prec, "recall": rec, "accuracy": accuracy_score(gold, pred)}
+
+
+def response_scores(df: pd.DataFrame) -> dict:
+    return binary_scores(df["article_kind_gold"] == RESPONSE, df["article_kind_pred"] == RESPONSE)
+
+
+def baseline_scores(df: pd.DataFrame) -> dict:
+    gold = df["article_kind_gold"] == RESPONSE
+    result = {"always_R": binary_scores(gold, pd.Series(True, index=df.index))}
+    rule = pd.read_csv(SPLIT, dtype=str).set_index("article_id")["rule_hit"].eq("True").reindex(df.index)
+    if rule.notna().all():  # a custom --gold may hold articles outside split.csv
+        result["keyword_rule"] = binary_scores(gold, rule.astype(bool))
+    return result
 
 
 def kind_scores(df: pd.DataFrame) -> dict:
@@ -85,12 +108,15 @@ def main() -> None:
     gold = load(args.gold, "gold")
     pred = load(args.method_dir / "predictions_test.csv", "prediction")
     df = align(gold, pred)
-    result = {"n_test": len(df), "article_kind": kind_scores(df), "resp_types": resp_scores(df)}
+    result = {"n_test": len(df), "is_response": response_scores(df), "baselines": baseline_scores(df),
+              "article_kind": kind_scores(df), "resp_types": resp_scores(df)}
     (args.method_dir / "eval_test.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     errors = error_rows(df)
     errors.to_csv(args.method_dir / "errors_test.csv", encoding="utf-8-sig")
-    k, r = result["article_kind"], result["resp_types"]
-    print(f"{args.method_dir.name}: n={len(df)} | kind acc {k['accuracy']:.3f} macroF1 {k['macro_f1']:.3f} | "
+    b, r = result["is_response"], result["resp_types"]
+    base = " ".join(f"{name} {s['f1']:.3f}" for name, s in result["baselines"].items())
+    print(f"{args.method_dir.name}: n={len(df)} | R vs rest F1 {b['f1']:.3f} (P {b['precision']:.3f} R {b['recall']:.3f}) "
+          f"acc {b['accuracy']:.3f} | baseline F1: {base} | "
           f"resp macroF1 {r['macro_f1_present_codes']:.3f} microF1 {r['micro_f1']:.3f} | errors {len(errors)}")
 
 
