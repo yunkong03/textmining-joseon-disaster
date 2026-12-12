@@ -11,8 +11,8 @@
 
 ## 공통 입력
 - 본문: `out/corpus/sillok_kda_clean.csv.gz`
-  - `body_clean`: 각주 번호와 한자 병기를 지우고 조사 앞 띄어쓰기를 고친 본문. **A·B·C는 이 열을 쓴다.**
-  - `body`: 원본. **D(LLM)는 원본을 쓴다.** 한자 병기가 뜻 구분에 도움이 된다.
+  - `body_clean`: 각주 번호와 한자 병기를 지우고 조사 앞 띄어쓰기를 고친 본문. **A~D 모두 `title` + `body_clean`을 쓴다.**
+  - `body`: 원본(한자 병기 포함). 모델 입력으로 쓰지 않는다. 사건 정보와 날짜도 입력에 넣지 않는다.
   - `hanja_terms`: `감선:減膳;사면:赦免` 형식. A의 추가 특징으로 쓸 수 있다.
 - 판정 후보: `out/sejong_pool.csv` (사건 기간 기사 목록)
 - 데이터 분할: `labeling/split.csv` (train/test). **test 기사는 학습, 튜닝, 프롬프트 예시에 절대 쓰지 않는다.**

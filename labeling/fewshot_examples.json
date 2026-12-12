@@ -1,0 +1,205 @@
+[
+  {
+    "example": "A",
+    "article_id": "kda_12507012_004",
+    "episode_id": "kda-drought-047",
+    "output": {
+      "article_id": "kda_12507012_004",
+      "article_kind": "R",
+      "link_basis": "명시",
+      "resp_types": [
+        "R4"
+      ],
+      "decisions": [
+        {
+          "resp_type": "R4",
+          "proposer": "왕",
+          "proposer_detail": "형조에 전지",
+          "king_decision": "왕발의",
+          "evidence": "정류(正流) 이하의 죄를 모두 다 사면하게 하라"
+        }
+      ],
+      "evidence": "오래 가물어서 비가 오지 아니하여",
+      "memo": "천견 언급"
+    }
+  },
+  {
+    "example": "B",
+    "article_id": "kda_12507008_002",
+    "episode_id": "kda-drought-047",
+    "output": {
+      "article_id": "kda_12507008_002",
+      "article_kind": "R",
+      "link_basis": "명시",
+      "resp_types": [
+        "R3",
+        "R6",
+        "R4",
+        "R0"
+      ],
+      "decisions": [
+        {
+          "resp_type": "R3",
+          "proposer": "육조",
+          "proposer_detail": "예조(의정부와 의논)",
+          "king_decision": "수용",
+          "evidence": "다만 구언과 … 두 가지 조건만을 허락하고"
+        },
+        {
+          "resp_type": "R6",
+          "proposer": "육조",
+          "proposer_detail": "예조(의정부와 의논)",
+          "king_decision": "거부",
+          "evidence": "공역 정지: 왕이 이유를 들어 반대"
+        },
+        {
+          "resp_type": "R4",
+          "proposer": "육조",
+          "proposer_detail": "예조(의정부와 의논)",
+          "king_decision": "거부",
+          "evidence": "고신 환급: 허락한 두 조건에 없음"
+        },
+        {
+          "resp_type": "R4",
+          "proposer": "육조",
+          "proposer_detail": "예조(의정부와 의논)",
+          "king_decision": "거부",
+          "evidence": "죄수 석방: 허락한 두 조건에 없음"
+        },
+        {
+          "resp_type": "R0",
+          "proposer": "육조",
+          "proposer_detail": "예조(의정부와 의논)",
+          "king_decision": "거부",
+          "evidence": "늙은 이전 거관: 허락한 두 조건에 없음"
+        },
+        {
+          "resp_type": "R6",
+          "proposer": "육조",
+          "proposer_detail": "예조(의정부와 의논)",
+          "king_decision": "거부",
+          "evidence": "관리 모손 추징 면제: 허락한 두 조건에 없음"
+        },
+        {
+          "resp_type": "R6",
+          "proposer": "육조",
+          "proposer_detail": "예조(의정부와 의논)",
+          "king_decision": "수용",
+          "evidence": "추징하지 말자는 … 조건을 허락"
+        }
+      ],
+      "evidence": "한재를 구할 대책을 의논하여 아뢰다",
+      "memo": "7개 항목 중 구언과 노비 유실물 추징 면제 2개만 허락"
+    }
+  },
+  {
+    "example": "C",
+    "article_id": "kda_12507025_003",
+    "episode_id": "kda-drought-047",
+    "output": {
+      "article_id": "kda_12507025_003",
+      "article_kind": "R",
+      "link_basis": "명시",
+      "resp_types": [
+        "R8"
+      ],
+      "decisions": [
+        {
+          "resp_type": "R8",
+          "proposer": "대간",
+          "proposer_detail": "사헌부·사간원",
+          "king_decision": "거부",
+          "evidence": "혐의하지 말고 직무에 나아가라"
+        }
+      ],
+      "evidence": "또 한재를 만나 마음속으로 관직을 사면하고자 하였사오나",
+      "memo": "사면은 관직 사면(辭免)이라 R4가 아니라 R8"
+    }
+  },
+  {
+    "example": "E",
+    "article_id": "kda_12507001_002",
+    "episode_id": "kda-drought-047",
+    "output": {
+      "article_id": "kda_12507001_002",
+      "article_kind": "X",
+      "link_basis": "없음",
+      "resp_types": [],
+      "decisions": [],
+      "evidence": "",
+      "memo": "졸기는 본문에 사면·석방이 나와도 X"
+    }
+  },
+  {
+    "example": "F",
+    "article_id": "kda_12507003_001",
+    "episode_id": "kda-drought-047",
+    "output": {
+      "article_id": "kda_12507003_001",
+      "article_kind": "R",
+      "link_basis": "명시",
+      "resp_types": [
+        "R6"
+      ],
+      "decisions": [
+        {
+          "resp_type": "R6",
+          "proposer": "지방관",
+          "proposer_detail": "함길도 도관찰사 정갑손",
+          "king_decision": "보류·회부",
+          "evidence": "서로 익히 의논하고 자세히 요량하여 아뢰라"
+        }
+      ],
+      "evidence": "전년에 흉년이 들어 … 우선 축성하는 역사를 정지하여",
+      "memo": "사건과 다른 이유 (본문: 흉년)"
+    }
+  },
+  {
+    "example": "G",
+    "article_id": "kda_10106007_002",
+    "episode_id": "kda-drought-003",
+    "output": {
+      "article_id": "kda_10106007_002",
+      "article_kind": "R",
+      "link_basis": "명시",
+      "resp_types": [
+        "R1"
+      ],
+      "decisions": [
+        {
+          "resp_type": "R1",
+          "proposer": "기타신하",
+          "proposer_detail": "변계량",
+          "king_decision": "수용",
+          "evidence": "임금이 그렇게 여기고, 명하여 하늘에 제사할 날짜를 선택하라"
+        }
+      ],
+      "evidence": "가뭄이 심하므로",
+      "memo": "왕이 두 번 거부한 뒤 재설득으로 수용. 기사 끝의 최종 결정을 씀"
+    }
+  },
+  {
+    "example": "H",
+    "article_id": "kda_10106002_008",
+    "episode_id": "kda-drought-003",
+    "output": {
+      "article_id": "kda_10106002_008",
+      "article_kind": "R",
+      "link_basis": "의례",
+      "resp_types": [
+        "R1"
+      ],
+      "decisions": [
+        {
+          "resp_type": "R1",
+          "proposer": "기타신하",
+          "proposer_detail": "승려 설우",
+          "king_decision": "거부",
+          "evidence": "마음에 믿어지지 않는다 … 허락하지 아니하였다"
+        }
+      ],
+      "evidence": "7일 기도를 청했으나",
+      "memo": "관원 아님(승려). 승려의 기도는 R1"
+    }
+  }
+]
