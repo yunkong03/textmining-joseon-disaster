@@ -1,0 +1,31 @@
+{
+  "model": "svm",
+  "views": [
+    "char",
+    "morph",
+    "rule"
+  ],
+  "C": 3.0,
+  "train_batch": "all",
+  "cv": {
+    "r_f1": 0.8816466552315609,
+    "r_precision": 0.8426229508196721,
+    "r_recall": 0.9244604316546763,
+    "r_acc": 0.885,
+    "resp_micro_f1": 0.6526610644257703
+  },
+  "n_train": 600,
+  "resp_learned": [
+    "R0",
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9"
+  ],
+  "resp_by_rule": []
+}
