@@ -37,7 +37,7 @@
 
 - 읽기: `pd.read_csv("out/corpus/sillok_kda.csv.gz")` (압축을 풀 필요 없음)
 - 기사 ID 규칙: `kda_1{재위년 2자리}{월 2자리}{윤달 0/1}{일 2자리}_{순서 3자리}`. 예: `kda_10201101_001` = 2년 윤1월 1일. 세종 코드는 `kda`다. 해석은 `scripts/sillok_ids.py`를 쓴다.
-- 정제본 `out/corpus/sillok_kda_clean.csv.gz`에는 `body_clean`(각주·한자 병기 제거, 조사 띄어쓰기 수정)과 `hanja_terms`(`감선:減膳` 형식)가 추가돼 있다. 방법 A~C는 `body_clean`, LLM(D)은 원본 `body`를 쓴다.
+- 정제본 `out/corpus/sillok_kda_clean.csv.gz`에는 `body_clean`(각주·한자 병기 제거, 조사 띄어쓰기 수정)과 `hanja_terms`(`감선:減膳` 형식)가 추가돼 있다. 방법 A~D 모두 `title` + `body_clean`을 쓴다.
 - 본문이 20자 미만인 기사가 약 4,000건 있다. 수집 오류가 아니라 원래 한 줄짜리 기사다("경연에 나아갔다", "햇무리하였다" 등). 분류 학습에서는 필요하면 걸러낸다.
 - 재위 후반으로 갈수록 연간 기사 수가 줄어든다(1~17년 약 1,000~1,600건, 23년 이후 500~900건). 시기 비교 때는 건수 대신 비율을 쓴다.
 
@@ -94,7 +94,7 @@
 | `12_calibration_sejong.py` | 세종 기사로 보정 12건 구성 → `labeling/calibration_12.csv` |
 | `13_split.py [--write]` | 판정 400건 추출과 시험/학습 분할. 기본은 미리보기만, 팀 합의 후 `--write` |
 | `15_extend_train.py [--write]` | 학습 300건 추가 추출. 키워드 규칙이 놓치는 기사(재해 단어만 있는 기사)를 많이 넣는다 |
-| `evaluate.py methods/<폴더>` | 방법 A~D 공통 평가(macro F1, 오류 목록) |
+| `evaluate.py methods/<폴더>` | 방법 A~D 공통 평가(R 이진 F1과 정확도, 오류 목록) |
 | `sillok_ids.py`, `rules.py`, `sampling.py` | 공통 함수: 기사 ID 해석, 키워드 규칙, 표본 추출 |
 
 - 테스트: `python3 -m pytest tests`
@@ -138,7 +138,7 @@
 | C | BERT / Sentence-BERT 파인튜닝 | 사전학습 언어모델 |
 | D | LLM 분류 (지시문만 vs 예시 몇 개) | GPT, instruction tuning |
 
-- 평가: 시험용 100건에서 macro F1과 오류 분석
+- 평가: 시험용 100건에서 R 이진 F1, 정확도와 오류 분석
 - 제안 주체와 왕의 결정은 문형 규칙으로 후보를 뽑고 사람이 확인한다.
 - 발표 보조: TextRank로 사건별 대표 문장을 뽑아 타임라인 그림에 붙인다.
 - 검토 중: 실록으로 BERT를 추가 사전학습하는 실험은 시간이 오래 걸려서 뺄지 팀에서 정한다.

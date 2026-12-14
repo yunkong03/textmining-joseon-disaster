@@ -6,12 +6,12 @@ resp_types holds R codes separated by ';' (empty = none), e.g. 'R1;R6'.
 
 Scores
   is_response:  main metric. R vs. not R (O/D/X merged at scoring time, labels stay as they are):
-                F1, precision, recall, accuracy. O and D are too rare (train O=0) for a 4-class macro F1.
+                F1, precision, recall, accuracy. O and D are too rare (test: 1 each) for a 4-class macro F1.
                 F1 and accuracy carry 95% bootstrap intervals (f1_ci95, accuracy_ci95; 2000 resamples, fixed seed).
   baselines:    the same scores for "always R" and for the keyword rule (rule_hit in labeling/split.csv)
   article_kind: accuracy and macro F1 over O/D/R/X, kept for reference only
   resp_types:   per-code precision/recall/F1 (multi-label), macro F1 over codes present in gold, micro F1
-Writes methods/<name>/eval_test.json and methods/<name>/errors_test.csv.
+Writes methods/<name>/eval_test.json and methods/<name>/errors_test.csv (articles wrong on R vs. not R).
 
 Usage: python3 scripts/evaluate.py methods/A_tfidf [--gold path]
 """
@@ -116,9 +116,9 @@ def resp_scores(df: pd.DataFrame) -> dict:
 
 
 def error_rows(df: pd.DataFrame) -> pd.DataFrame:
-    kind_wrong = df["article_kind_gold"] != df["article_kind_pred"]
-    resp_wrong = [codes(g) != codes(p) for g, p in zip(df["resp_types_gold"], df["resp_types_pred"])]
-    return df[kind_wrong | pd.Series(resp_wrong, index=df.index)][
+    """Articles wrong on the main metric. resp_types is shown but not compared: methods may leave it empty."""
+    wrong = (df["article_kind_gold"] == RESPONSE) != (df["article_kind_pred"] == RESPONSE)
+    return df[wrong][
         ["article_kind_gold", "article_kind_pred", "resp_types_gold", "resp_types_pred"]]
 
 

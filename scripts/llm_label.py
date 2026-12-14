@@ -4,12 +4,12 @@ Each article is judged in a fresh call that sees only the guideline prompt (labe
 the optional few-shot examples (labeling/fewshot_examples.json) and that one article.
 
 Backends:
-  cli   Claude Code print mode (`claude -p`), billed to the user's Claude plan. Used for train drafts.
-  baze  BAZE API gateway, Anthropic Messages format, key from $BAZE_API_KEY. Used for the reported D run.
+  cli   Claude Code print mode (`claude -p`), billed to the user's Claude plan. Used for train labels and the reported D run.
+  baze  BAZE API gateway, Anthropic Messages format, key from $BAZE_API_KEY.
 
 Usage:
   python3 scripts/llm_label.py run --split train --backend cli --shots few
-  python3 scripts/llm_label.py run --split test --backend baze --shots few --model claude-opus-5-5
+  python3 scripts/llm_label.py run --split test --backend cli --shots few --model claude-opus-5-5
   python3 scripts/llm_label.py export <run.jsonl>     # -> CSVs for review (train) or evaluate.py (test)
 Output (resumable, one JSON line per article):
   train: labeling/annotations/llm_draft/<run>.jsonl

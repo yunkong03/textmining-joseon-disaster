@@ -61,18 +61,20 @@ def test_evaluate_scores_and_errors(tmp_path: Path):
         {"article_id": "a1", "article_kind": "R", "resp_types": "R1"},
         {"article_id": "a2", "article_kind": "O", "resp_types": ""},
         {"article_id": "a3", "article_kind": "R", "resp_types": "R4;R6"},
+        {"article_id": "a4", "article_kind": "X", "resp_types": ""},
     ])
     write_csv(method / "predictions_test.csv", [
         {"article_id": "a1", "article_kind": "R", "resp_types": "R1"},
-        {"article_id": "a2", "article_kind": "O", "resp_types": ""},
-        {"article_id": "a3", "article_kind": "R", "resp_types": "R4"},
+        {"article_id": "a2", "article_kind": "X", "resp_types": ""},
+        {"article_id": "a3", "article_kind": "R", "resp_types": ""},
+        {"article_id": "a4", "article_kind": "R", "resp_types": ""},
     ])
     subprocess.run([sys.executable, str(ROOT / "scripts" / "evaluate.py"), str(method), "--gold", str(gold)], check=True)
     result = json.loads((method / "eval_test.json").read_text(encoding="utf-8"))
-    assert result["article_kind"]["accuracy"] == 1.0
+    assert result["is_response"]["accuracy"] == 0.75
     assert result["resp_types"]["per_code"]["R6"]["recall"] == 0.0
     errors = pd.read_csv(method / "errors_test.csv")
-    assert list(errors["article_id"]) == ["a3"]
+    assert list(errors["article_id"]) == ["a4"]  # O vs X and an empty resp_types are not errors
 
 
 def test_evaluate_fails_when_predictions_missing(tmp_path: Path):
