@@ -1,0 +1,50 @@
+{
+  "device": "cpu",
+  "torch_version": "2.15.0+cpu",
+  "transformers_version": "4.57.6",
+  "kind_counts": {
+    "O": 6,
+    "D": 16,
+    "R": 278,
+    "X": 300
+  },
+  "response_counts": {
+    "R0": 66,
+    "R1": 44,
+    "R2": 23,
+    "R3": 7,
+    "R4": 33,
+    "R5": 71,
+    "R6": 70,
+    "R7": 26,
+    "R8": 12,
+    "R9": 15
+  },
+  "train_truncated": 118,
+  "history": [
+    {
+      "epoch": 1,
+      "mean_batch_loss": 1.13189830198884
+    },
+    {
+      "epoch": 2,
+      "mean_batch_loss": 0.6424122552744423
+    },
+    {
+      "epoch": 3,
+      "mean_batch_loss": 0.40100544799196847
+    }
+  ],
+  "base_model": "klue/bert-base",
+  "n_train": 600,
+  "seed": 42,
+  "epochs": 3,
+  "batch_size": 4,
+  "learning_rate": 2e-05,
+  "max_length": 384,
+  "text_column": "body_clean",
+  "title_column": "title",
+  "split_sha256": "18dcac36ea7cf91665c4c5526a450250eaf5ab4d25805ab6e823bfb07db02678",
+  "train_labels_sha256": "269e46c3999ffcdaaf2c3253b11025f18de7d83787fcf0d214f85cfa0ce8cc77",
+  "corpus_sha256": "dac63ff01ee3098e789d6827646a507a5c4b704b9e1bf2ba29f863c7cd3af542"
+}
