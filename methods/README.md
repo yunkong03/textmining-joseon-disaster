@@ -27,7 +27,7 @@ methods/<폴더>/
 └── predictions_test.csv    article_id, article_kind, resp_types
 ```
 - `article_kind`: 대응이면 R, 아니면 X
-- `resp_types`: 빈칸으로 둔다 (열 이름은 있어야 한다)
+- `resp_types`: 대응 유형. 비워도 된다 (열 이름은 있어야 한다)
 
 ## 평가 (모두 같은 명령)
 ```
