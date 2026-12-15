@@ -48,3 +48,10 @@ python3 labeling/pool_run/share_run.py labeling/pool_run/chunk_B.csv
 - `methods/D_llm/pool/decisions_pool.csv`: 한 행 = 요구 1건 (기존 학습 라벨 decisions와 같은 열)
 - `methods/D_llm/pool/run_log.md`: 날짜, 계정별 담당 몫, 오류 수, 재시도 수, 걸린 시간, 시험 100건 재현 결과
 - 풀 밖 표본은 `outside_sample.csv`(article_id, 층, 가중치)를 받으면 같은 조건으로 돌려 같은 형식(`predictions_outside.csv`)으로 냅니다.
+
+## 합치는 단계에서 하는 일 (윤다은)
+
+1. **형식 검사:** `share_run.py`는 `article_kind`만 확인합니다. 합칠 때 저장된 원래 응답(`raw`)을 `scripts/llm_label.py`의 `parse_output`으로 모두 다시 검사합니다(대응 코드 R0~R9, 결정 값, 기사 ID). 걸린 기사만 같은 조건으로 다시 판정합니다. 스크립트를 바꾸면 실행 방법이 바뀌므로 이 단계에서 처리합니다.
+2. **few-shot 예시 7건:** 같은 조건으로 따로 판정했고(12/15), 최종 파일에 `fewshot = True`로 표시합니다.
+3. **중복 정리:** 다시 실행하면 오류 난 기사의 새 결과가 파일 끝에 붙습니다. 기사마다 오류 없는 마지막 결과 1행만 남깁니다.
+4. **조건 확인:** 시험 100건의 판정이 `methods/D_llm/predictions_test.csv`와 (거의) 같은지 비교해 `run_log.md`에 적습니다.
