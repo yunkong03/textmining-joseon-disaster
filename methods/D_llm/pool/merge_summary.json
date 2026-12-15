@@ -1,0 +1,115 @@
+{
+  "generated_at": "2026-12-15T21:39:29",
+  "pool_articles": 15402,
+  "decisions": 2026,
+  "by_kind": {
+    "X": 13374,
+    "O": 526,
+    "R": 1415,
+    "D": 87
+  },
+  "by_model": {
+    "claude-opus-5-5": 12979,
+    "codex": 2318,
+    "Codex (this session; exact model unspecified)": 105
+  },
+  "quality_issues": {
+    "R_no_decisions": 3,
+    "nonR_link_basis": 78,
+    "R_link_basis": 1
+  },
+  "test": {
+    "n": 100,
+    "kind_matches": 95,
+    "code_set_matches": 87,
+    "exact_matches": 87,
+    "string_matches": 86
+  },
+  "sources": {
+    "seed": {
+      "rows": 906,
+      "errors": 2,
+      "cost": 12.156376,
+      "successful_rows": 904,
+      "successful_duplicate_rows": 0,
+      "unique_success": 904,
+      "sha256": "d20d8c78da98a9ca87e2836f92b5c46d7dc682c186b886aabb53f0475f286f3c",
+      "models": {
+        "claude-opus-5-5": 906
+      },
+      "first_time": "2026-12-15T18:06:06",
+      "last_time": "2026-12-15T18:29:12"
+    },
+    "fewshot": {
+      "rows": 7,
+      "errors": 0,
+      "cost": 0.13646919999999998,
+      "successful_rows": 7,
+      "successful_duplicate_rows": 0,
+      "unique_success": 7,
+      "sha256": "5403d2f0a3e7db0869268d51a8e5c19a1c226352cc6e75f57c1c9b366eb54b4d",
+      "models": {
+        "claude-opus-5-5": 7
+      },
+      "first_time": "2026-12-15T18:45:11",
+      "last_time": "2026-12-15T18:45:17"
+    },
+    "A": {
+      "rows": 4923,
+      "errors": 92,
+      "cost": 52.658709200000025,
+      "successful_rows": 4831,
+      "successful_duplicate_rows": 0,
+      "unique_success": 4831,
+      "sha256": "553b034de1f558f8fe6daae4a05268b7e17192e0501cb0bce4f3947835208e1f",
+      "models": {
+        "claude-opus-5-5": 4923
+      },
+      "first_time": "2026-12-15T18:32:17",
+      "last_time": "2026-12-15T19:32:00"
+    },
+    "B_claude": {
+      "rows": 7715,
+      "errors": 2989,
+      "cost": 62.25847239999999,
+      "successful_rows": 4726,
+      "successful_duplicate_rows": 0,
+      "unique_success": 4726,
+      "sha256": "8cc152d3dcfb8d7e9492d1adf263ca6197998de216441971f4e197ea57a03d1c",
+      "models": {
+        "claude-opus-5-5": 7715
+      },
+      "first_time": "2026-12-15T19:02:13",
+      "last_time": "2026-12-15T21:17:05"
+    },
+    "B_codex": {
+      "rows": 105,
+      "errors": 0,
+      "cost": 0.0,
+      "successful_rows": 105,
+      "successful_duplicate_rows": 0,
+      "unique_success": 105,
+      "sha256": "7549fd0a8ab4235a5ba7e7c72a0b0507f3b02087d7de0eec41c8383e59b429e8",
+      "models": {
+        "Codex (this session; exact model unspecified)": 105
+      },
+      "first_time": "2026-12-15T21:29:41",
+      "last_time": "2026-12-15T21:29:41"
+    },
+    "C": {
+      "rows": 4829,
+      "errors": 0,
+      "cost": 36.01242329999999,
+      "successful_rows": 4829,
+      "successful_duplicate_rows": 0,
+      "unique_success": 4829,
+      "sha256": "42295151b3a6aa4dde68fc5f6e5072447e05ea1158a6c6ae10d8fb20fddffdcc",
+      "models": {
+        "claude-opus-5-5": 2511,
+        "codex": 2318
+      },
+      "first_time": "2026-12-15T19:02:55",
+      "last_time": "2026-12-15T20:21:29"
+    }
+  }
+}
