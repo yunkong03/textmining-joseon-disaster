@@ -10,6 +10,7 @@ import json
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -33,8 +34,9 @@ def cli_path(path: Path) -> str:
 def call(system_file: str, message: str) -> tuple[str, dict]:
     cmd = ["claude", "-p", "--system-prompt-file", system_file, "--tools", "", "--setting-sources", "",
            "--strict-mcp-config", "--no-session-persistence", "--model", MODEL, "--output-format", "json"]
+    # cwd = temp dir: a Windows claude started inside a WSL folder reads it over the network share (~4x slower)
     proc = subprocess.run(cmd, input=message.encode("utf-8"), capture_output=True, timeout=TIMEOUT_SEC,
-                          shell=sys.platform == "win32")
+                          shell=sys.platform == "win32", cwd=tempfile.gettempdir())
     out = json.loads(proc.stdout.decode("utf-8"))
     if out.get("is_error"):
         raise RuntimeError(f"claude -p error: {str(out.get('result'))[:200]}")
