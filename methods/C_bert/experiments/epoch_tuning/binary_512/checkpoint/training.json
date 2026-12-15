@@ -1,0 +1,59 @@
+{
+  "device": "cuda",
+  "torch_version": "2.14.1+cu130",
+  "transformers_version": "4.57.6",
+  "article_task": "binary",
+  "kind_counts": {
+    "O": 6,
+    "D": 16,
+    "R": 278,
+    "X": 300
+  },
+  "article_target_counts": {
+    "X": 322,
+    "R": 278
+  },
+  "response_counts": {
+    "R0": 66,
+    "R1": 44,
+    "R2": 23,
+    "R3": 7,
+    "R4": 33,
+    "R5": 71,
+    "R6": 70,
+    "R7": 26,
+    "R8": 12,
+    "R9": 15
+  },
+  "train_truncated": 80,
+  "history": [
+    {
+      "epoch": 1,
+      "mean_batch_loss": 0.8569526101462543
+    },
+    {
+      "epoch": 2,
+      "mean_batch_loss": 0.5376890105490262
+    },
+    {
+      "epoch": 3,
+      "mean_batch_loss": 0.31505099036042034
+    },
+    {
+      "epoch": 4,
+      "mean_batch_loss": 0.21622247485337234
+    }
+  ],
+  "base_model": "klue/bert-base",
+  "n_train": 600,
+  "seed": 42,
+  "epochs": 4,
+  "batch_size": 4,
+  "learning_rate": 2e-05,
+  "max_length": 512,
+  "text_column": "body_clean",
+  "title_column": "title",
+  "split_sha256": "18dcac36ea7cf91665c4c5526a450250eaf5ab4d25805ab6e823bfb07db02678",
+  "train_labels_sha256": "3ec67d899334367f2419ba99677a98c8c3dfe46ca56d81072dcfcee5efe4e8c0",
+  "corpus_sha256": "9a072bccb07db029e9eb3aa92336102b097e0f12566b1170a3d13f1e65700034"
+}
