@@ -7,6 +7,7 @@
   ],
   "C": 3.0,
   "train_batch": "all",
+  "uses_keyword_rules": true,
   "cv": {
     "r_f1": 0.8816466552315609,
     "r_precision": 0.8426229508196721,

@@ -20,14 +20,16 @@
 | `morph` | Kiwi 형태소 TF-IDF: 명사, 동사·형용사 어간, 보조용언, 부사 (`청하/V`, `따르/V`, `않/V`) | 전처리 조사(refs/preprocessing_survey.md)의 "명사 + 동사 어간" 제안. Kiwi는 Windows에서 `pip install kiwipiepy` 한 줄로 설치된다 |
 | `rule` | `scripts/rules.py` 대응 키워드 적중(R1~R9) + 재해어 유무 | "TF-IDF + 키워드 규칙" 결합. 모델은 사건 유형을 모르므로 재해어는 세 유형 단어를 모두 본다 |
 
+- `rule`은 규칙의 최종 판정(`rule_hit`)이 아니라 같은 키워드 목록에서 나온 적중 여부다. 그래도 사람이 만든 키워드 지식이 들어가므로 텍스트만 쓰는 B·C와는 출발선이 다르다. 그래서 `rule`을 뺀 설정(`char`, `morph`, `char+morph`)만으로도 따로 고른다(`lr_norule/`, `svm_norule/`).
+
 ## 모델
 - R 판정: 이진 분류기 하나(R 대 나머지). 결정 함수 값이 0보다 크면 R이다.
 - R이 아닌 기사: O / D / X 분류기를 비R 기사만으로 학습해 라벨을 붙인다(참고용).
 - 대응 유형: 코드마다 이진 분류기 하나를 **R 기사만으로** 학습한다.
-  - 학습 양성이 3건 미만인 드문 코드는 키워드 규칙으로 대신 붙인다.
+  - 학습 양성이 3건 미만인 드문 코드는 키워드 규칙으로 대신 붙인다(`rule`이 들어간 설정에서만).
   - R로 예측했는데 아무 코드도 안 나오면 점수가 가장 높은 코드 하나를 붙인다.
 - 분류기: `LogisticRegression` / `LinearSVC`, 둘 다 `class_weight="balanced"`
-- 탐색 범위: view 조합 4개(`char`, `char+rule`, `morph+rule`, `char+morph+rule`) × {LR, SVM} × C ∈ {0.3, 1, 3} = 24개 설정
+- 탐색 범위: view 조합 6개(규칙 없음 `char`, `morph`, `char+morph` / 규칙 포함 `char+rule`, `morph+rule`, `char+morph+rule`) × {LR, SVM} × C ∈ {0.3, 1, 3} = 36개 설정
 - 선택 기준: 학습 600건 안의 5겹 교차검증에서 R 이진 F1이 가장 높은 설정(동점이면 정확도, 그다음 resp micro F1)
 
 ## 실행
@@ -39,9 +41,11 @@ python3 methods/A_tfidf/run.py --pool           # + out/sejong_pool.csv 전체 �
 python3 scripts/evaluate.py methods/A_tfidf     # 교차검증 1위 모델
 python3 scripts/evaluate.py methods/A_tfidf/lr
 python3 scripts/evaluate.py methods/A_tfidf/svm
+python3 scripts/evaluate.py methods/A_tfidf/lr_norule    # 규칙 특징 없이 (B·C와 같은 출발선)
+python3 scripts/evaluate.py methods/A_tfidf/svm_norule
 python3 methods/A_tfidf/rules_gold20.py         # 규칙 × 이미 판정된 20건 (참고)
 ```
-- 시간: Kiwi 포함 교차검증 약 1분 30초(노트북 CPU). `--pool`은 1.5만 기사의 형태소 분석 시간이 더 든다.
+- 시간: Kiwi 포함 교차검증 약 2분(노트북 CPU). `--pool`은 1.5만 기사의 형태소 분석 시간이 더 든다.
 - Windows에서는 `python3` 대신 `python`을 쓴다.
 - 학습 라벨에 시험 기사가 섞여 있으면 멈춘다.
 - `--pool --fit-all`: 시험 점수를 확정한 **뒤에만** 쓴다. 학습+시험 700건으로 다시 학습해 전체 분류에 쓴다.
@@ -49,10 +53,11 @@ python3 methods/A_tfidf/rules_gold20.py         # 규칙 × 이미 판정된 20�
 ## 출력
 | 파일 | 내용 |
 |---|---|
-| `cv_results.csv` | 24개 설정 + 키워드 규칙의 교차검증 점수 (발표 표에 사용) |
+| `cv_results.csv` | 36개 설정 + 키워드 규칙의 교차검증 점수 (발표 표에 사용) |
 | `predictions_test.csv`, `config.json` | 교차검증 1위 모델의 시험 예측과 설정 |
 | `eval_test.json`, `errors_test.csv` | `evaluate.py` 결과 |
 | `lr/`, `svm/` | 각 계열에서 교차검증 1위인 설정의 시험 예측과 평가 |
+| `lr_norule/`, `svm_norule/` | 규칙 특징을 뺀 설정 중 교차검증 1위의 시험 예측과 평가 (B·C와 비교용) |
 | `top_features.csv` | 로지스틱회귀가 R / 비R / 각 대응 코드에 가장 크게 준 특징 20개 (오류 분석·발표용) |
 | `predictions_pool.csv` | `--pool`일 때. 사건×기사 행마다 kind, resp, R 점수 |
 | `rules_gold20/` | 키워드 규칙을 이미 판정된 20건에 적용한 결과 (정답이 나오기 전의 점검) |
@@ -62,10 +67,15 @@ python3 methods/A_tfidf/rules_gold20.py         # 규칙 × 이미 판정된 20�
 |---|---|---|---|---|---|
 | **SVM** (A 대표) | char+morph+rule, C=3 | 0.882 | **0.927** [0.870–0.971] | 0.920 [0.860–0.970] | 0.704 |
 | LR | morph+rule, C=3 | 0.867 | 0.920 [0.860–0.965] | 0.910 [0.850–0.960] | 0.647 |
+| **SVM, 규칙 특징 없음** | char+morph, C=3 | 0.863 | **0.874** [0.800–0.935] | 0.870 [0.800–0.930] | 0.647 |
+| LR, 규칙 특징 없음 | char, C=1 | 0.854 | 0.863 [0.784–0.929] | 0.860 [0.790–0.930] | 0.627 |
 | 기준선: 키워드 규칙 (`rule_hit`) | – | – | 0.911 [0.852–0.960] | – | – |
 | 기준선: 전부 R | – | – | 0.684 [0.592–0.765] | – | – |
 
 - SVM이 규칙보다 F1이 0.016 높지만 신뢰구간이 크게 겹친다. 시험 100건으로는 **규칙과 비슷하다**고 말해야 한다.
+- **규칙 특징을 빼면** 시험 R F1이 0.927 → 0.874로 0.053 내려간다. 재현율이 0.981 → 0.865로 떨어진 탓이다(정밀도는 0.879 → 0.882로 비슷). 텍스트만 쓴 A는 키워드 규칙(0.911)보다 낮다. 다만 구간은 겹친다.
+  - 교차검증(LLM 라벨)에서는 차이가 0.882 → 0.863으로 작았다. 시험에서 차이가 더 큰 것은 시험 100건이 규칙 적중 60건으로 뽑혀서 규칙에 유리하기 때문일 수 있다.
+  - B·C(텍스트만 사용)와 비교할 때는 **규칙 없는 A(svm_norule, 0.874)**를 쓰고, 규칙을 더한 A(0.927)는 "키워드 지식을 더하면 얼마나 오르는가"로 따로 보고한다.
 - 학습 300건(`--batch base`)으로 학습한 SVM은 시험 R F1 0.920, 정확도 0.910, resp micro F1 0.694다. 600건으로 늘리면 R F1이 +0.007 올랐다. 이 차이도 구간 안이다.
 - 교차검증에서는 글자 n그램만 쓴 설정(`char`, SVM C=1, R F1 0.859)보다 형태소와 규칙 특징을 더한 설정이 조금 높았다(0.882).
 - 라벨을 무작위로 섞으면 교차검증 R F1이 0.870에서 0.430으로 우연 수준(R 비율 0.46)까지 떨어진다. 학습-검증 사이에 누수가 없다는 뜻이다.

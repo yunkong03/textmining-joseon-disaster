@@ -11,6 +11,7 @@ Model selection: 5-fold CV on the train articles, by R-vs-rest F1 (ties: accurac
     python3 scripts/evaluate.py methods/A_tfidf          (best model by CV)
     python3 scripts/evaluate.py methods/A_tfidf/lr       (best logistic regression)
     python3 scripts/evaluate.py methods/A_tfidf/svm      (best linear SVM)
+    python3 scripts/evaluate.py methods/A_tfidf/svm_norule   (best SVM without keyword-rule features; also lr_norule)
 
 Usage:
     python3 methods/A_tfidf/run.py               # CV + test predictions (600 train articles)
@@ -44,8 +45,10 @@ SEED = 20261205
 DEFAULT_TRAIN_GOLD = ROOT / "labeling" / "annotations" / "llm_draft" / "train_cli_claude-opus-5-5_few_v0.3_articles.csv"
 MIN_POS = 3          # a resp code needs >= this many positive train articles to get its own classifier
 C_GRID = [0.3, 1.0, 3.0]
-VIEW_SETS = [
+VIEW_SETS = [  # without "rule": text only, the same starting line as methods B and C
     ("char",),
+    ("morph",),
+    ("char", "morph"),
     ("char", "rule"),
     ("morph", "rule"),
     ("char", "morph", "rule"),
@@ -107,7 +110,8 @@ class AModel:
             y = np.array([code in g for g in gold])
             if y.sum() >= MIN_POS and (~y).sum() >= 1:
                 self.resp[code] = make_clf(self.model, self.C).fit(X[r], y)
-        self.rule_codes = [c for c in RESP_CODES if c not in self.resp]  # rare codes: fall back to rules
+        # rare codes fall back to the keyword rule, but only when the model may use rules at all
+        self.rule_codes = [c for c in RESP_CODES if c not in self.resp] if "rule" in self.views else []
         return self
 
     def predict(self, df: pd.DataFrame) -> pd.DataFrame:
@@ -117,13 +121,14 @@ class AModel:
         other = self.rest.predict(X) if self.rest is not None else np.full(len(df), self.rest_classes[0])
         kind = np.where(is_r, "R", other)
         code_scores = {c: clf.decision_function(X) for c, clf in self.resp.items()}
-        rules = rule_predict(df)["resp_types"].map(codes)
+        rules = rule_predict(df)["resp_types"].map(codes) if self.rule_codes else None
         resp = []
         for i in range(len(df)):
             if not is_r[i]:
                 resp.append(""); continue
             got = {c for c, s in code_scores.items() if s[i] > 0}
-            got |= {c for c in rules.iloc[i] if c in self.rule_codes}
+            if rules is not None:
+                got |= {c for c in rules.iloc[i] if c in self.rule_codes}
             if not got and code_scores:  # an R article has at least one response type
                 got = {max(code_scores, key=lambda c: code_scores[c][i])}
             resp.append(";".join(c for c in RESP_CODES if c in got))
@@ -224,17 +229,23 @@ def main() -> None:
     cv.to_csv(args.out / "cv_results.csv", index=False, encoding="utf-8-sig")
     print(f"  keyword rule on train: R-F1 {rows[0]['r_f1']:.3f} acc {rows[0]['r_acc']:.3f}")
 
-    # 3) refit the best LR and the best SVM on all train articles; predict test
+    # 3) refit the best LR and SVM on all train articles; predict test.
+    #    lr/, svm/: any view set.  lr_norule/, svm_norule/: text views only (no keyword-rule features),
+    #    for a fair comparison with methods B and C.
     best = {}
-    for model in ["lr", "svm"]:
-        r = cv[cv["model"] == model].iloc[0]
+    with_rule = cv["views"].str.contains("rule")
+    for model, folder, rows_ok in [("lr", "lr", True), ("svm", "svm", True),
+                                   ("lr", "lr_norule", ~with_rule), ("svm", "svm_norule", ~with_rule)]:
+        r = cv[(cv["model"] == model) & rows_ok].iloc[0]
         views = tuple(r["views"].split("+"))
         m = AModel(views, model, float(r["C"])).fit(train)
         note = {"model": model, "views": views, "C": float(r["C"]), "train_batch": args.batch,
+                "uses_keyword_rules": "rule" in views,
                 "cv": {k: float(r[k]) for k in ["r_f1", "r_precision", "r_recall", "r_acc", "resp_micro_f1"]},
                 "n_train": len(train), "resp_learned": sorted(m.resp), "resp_by_rule": m.rule_codes}
-        write_preds(m.predict(test), args.out / model, note)
-        best[model] = (tuple(r[SORT_KEYS]), m, note)
+        write_preds(m.predict(test), args.out / folder, note)
+        if folder in ("lr", "svm"):
+            best[model] = (tuple(r[SORT_KEYS]), m, note)
 
     win = max(best, key=lambda k: best[k][0])
     _, m, note = best[win]
