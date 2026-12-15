@@ -4,7 +4,7 @@
 
 | 폴더 | 방법 | 담당 |
 |---|---|---|
-| `A_tfidf/` | TF-IDF + 로지스틱회귀/SVM, 키워드 규칙 | (미정) |
+| `A_tfidf/` | TF-IDF + 로지스틱회귀/SVM, 키워드 규칙 | 수민 |
 | `B_embedding/` | FastText/Word2Vec(세종실록으로 학습), Doc2Vec | (미정) |
 | `C_bert/` | BERT / Sentence-BERT 파인튜닝 | (미정) |
 | `D_llm/` | LLM 분류(지시문만 vs 예시 몇 개) | (미정) |
