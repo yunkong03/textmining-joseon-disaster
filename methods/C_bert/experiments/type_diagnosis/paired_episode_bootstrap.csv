@@ -1,0 +1,16 @@
+metric,comparison,numerator,reference,difference,ci95_low,ci95_high,episode_groups
+R,paired_difference,four_way_4,binary_4,0.010194,-0.018477,0.043935,59
+R,paired_difference,four_way_6,binary_6,-0.003992,-0.044340,0.034188,59
+R,paired_difference,binary_6,binary_4,0.008307,0.000000,0.028226,59
+R,paired_difference,four_way_6,four_way_4,-0.005879,-0.054391,0.039827,59
+pipeline,paired_difference,four_way_4,binary_4,-0.032624,-0.085714,0.022497,59
+pipeline,paired_difference,four_way_6,binary_6,-0.039923,-0.103062,0.019701,59
+pipeline,paired_difference,binary_6,binary_4,0.053061,-0.013878,0.123252,59
+pipeline,paired_difference,four_way_6,four_way_4,0.045763,-0.023854,0.112592,59
+oracle,paired_difference,four_way_4,binary_4,-0.024946,-0.079964,0.036368,38
+oracle,paired_difference,four_way_6,binary_6,0.000204,-0.070924,0.074817,38
+oracle,paired_difference,binary_6,binary_4,0.038976,-0.040650,0.118775,38
+oracle,paired_difference,four_way_6,four_way_4,0.064125,0.011696,0.115984,38
+R,epoch_by_task,four_way_6_minus_4,binary_6_minus_4,-0.014186,-0.059766,0.027671,59
+pipeline,epoch_by_task,four_way_6_minus_4,binary_6_minus_4,-0.007298,-0.094627,0.082982,59
+oracle,epoch_by_task,four_way_6_minus_4,binary_6_minus_4,0.025150,-0.062388,0.117599,38
