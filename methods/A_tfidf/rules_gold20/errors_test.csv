@@ -1,0 +1,12 @@
+﻿article_id,article_kind_gold,article_kind_pred,resp_types_gold,resp_types_pred
+kda_11001017_004,X,R,,R4
+kda_12507017_004,R,R,R6;R7,R6
+kda_12607001_003,R,X,R4,
+kda_12010006_004,X,R,,R5
+kda_11208001_002,R,O,R1,
+kda_12908015_002,X,R,,R1
+kda_12607105_005,X,R,,R1
+kda_12507008_002,R,R,R0;R3;R4;R6,R1;R3;R4;R6
+kda_12507025_003,R,R,R8,R4;R8
+kda_12507003_001,R,R,R6,R5;R6
+kda_10106002_008,R,X,R1,

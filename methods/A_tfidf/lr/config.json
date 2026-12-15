@@ -1,0 +1,31 @@
+{
+  "model": "lr",
+  "views": [
+    "morph",
+    "rule"
+  ],
+  "C": 3.0,
+  "train_batch": "all",
+  "uses_keyword_rules": true,
+  "cv": {
+    "r_f1": 0.8669950738916257,
+    "r_precision": 0.797583081570997,
+    "r_recall": 0.9496402877697842,
+    "r_acc": 0.865,
+    "resp_micro_f1": 0.6185044359949303
+  },
+  "n_train": 600,
+  "resp_learned": [
+    "R0",
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9"
+  ],
+  "resp_by_rule": []
+}
