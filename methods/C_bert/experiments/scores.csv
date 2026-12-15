@@ -1,0 +1,5 @@
+﻿experiment,max_tokens,article_task,device,train_n,test_n,epochs,response_f1,accuracy,precision,recall,response_type_micro_f1
+four_way_384,384,four-way,cpu,600,100,3,0.8824,0.8800,0.9000,0.8654,0.4962
+four_way_512,512,four-way,cpu,600,100,3,0.8807,0.8700,0.8421,0.9231,0.5333
+binary_384,384,binary,gpu,600,100,3,0.8868,0.8800,0.8704,0.9038,0.4885
+binary_512,512,binary,gpu,600,100,3,0.8972,0.8900,0.8727,0.9231,0.5185
